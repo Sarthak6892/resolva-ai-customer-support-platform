@@ -1,0 +1,298 @@
+name: resolva
+
+services:
+  # ----------------------------------------------------------------------------
+  # Infrastructure Services (Started in both Development & Containerized Modes)
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: resolva-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-resolva}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-resolva_dev_password_change_me}
+      POSTGRES_DB: postgres
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - resolva_postgres_data:/var/lib/postgresql/data
+      - ./init/01-init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-resolva} -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - resolva-net
+
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: resolva-kafka
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    ports:
+      - "9092:9092"
+    volumes:
+      - resolva_kafka_data:/tmp/kraft-combined-logs
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list > /dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    networks:
+      - resolva-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: resolva-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - resolva_ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list > /dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 15s
+    networks:
+      - resolva-net
+
+  # ----------------------------------------------------------------------------
+  # Application Services (Started only with --profile apps)
+  # ----------------------------------------------------------------------------
+  auth-service:
+    profiles: ["apps"]
+    build:
+      context: ..
+      dockerfile: auth-service/Dockerfile
+    container_name: resolva-auth-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8081
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${AUTH_DB_NAME:-resolva_auth_db}
+      DB_USER: ${POSTGRES_USER:-resolva}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-resolva_dev_password_change_me}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-secure-random-secret-at-least-32-characters-long}
+      JWT_ISSUER: ${JWT_ISSUER:-https://auth.resolva.io}
+      JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
+      APP_SEED_ENABLED: ${APP_SEED_ENABLED:-true}
+    ports:
+      - "${AUTH_SERVICE_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - resolva-net
+
+  support-service:
+    profiles: ["apps"]
+    build:
+      context: ..
+      dockerfile: support-service/Dockerfile
+    container_name: resolva-support-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8082
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${SUPPORT_DB_NAME:-resolva_support_db}
+      DB_USER: ${POSTGRES_USER:-resolva}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-resolva_dev_password_change_me}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-secure-random-secret-at-least-32-characters-long}
+      JWT_ISSUER: ${JWT_ISSUER:-https://auth.resolva.io}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TICKET_TOPIC: ${KAFKA_TICKET_TOPIC:-resolva.ticket.events}
+      APP_SEED_ENABLED: ${APP_SEED_ENABLED:-true}
+    ports:
+      - "${SUPPORT_SERVICE_PORT:-8082}:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - resolva-net
+
+  knowledge-ai-service:
+    profiles: ["apps"]
+    build:
+      context: ..
+      dockerfile: knowledge-ai-service/Dockerfile
+    container_name: resolva-knowledge-ai-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8083
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${KNOWLEDGE_DB_NAME:-resolva_knowledge_db}
+      DB_USER: ${POSTGRES_USER:-resolva}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-resolva_dev_password_change_me}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-secure-random-secret-at-least-32-characters-long}
+      JWT_ISSUER: ${JWT_ISSUER:-https://auth.resolva.io}
+      GROQ_API_KEY: ${GROQ_API_KEY:-placeholder-set-groq-api-key}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_CHAT_MODEL: ${GROQ_CHAT_MODEL:-llama-3.3-70b-versatile}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+      RAG_TOP_K: ${RAG_TOP_K:-5}
+      RAG_SIMILARITY_THRESHOLD: ${RAG_SIMILARITY_THRESHOLD:-0.35}
+      RAG_CHUNK_SIZE_TOKENS: ${RAG_CHUNK_SIZE_TOKENS:-800}
+      RAG_CHUNK_OVERLAP_TOKENS: ${RAG_CHUNK_OVERLAP_TOKENS:-100}
+      SUPPORT_SERVICE_URL: http://support-service:8082
+      KNOWLEDGE_UPLOAD_DIR: /app/uploads
+    ports:
+      - "${KNOWLEDGE_AI_SERVICE_PORT:-8083}:8083"
+    volumes:
+      - resolva_knowledge_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      support-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8083/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 35s
+    networks:
+      - resolva-net
+
+  notification-service:
+    profiles: ["apps"]
+    build:
+      context: ..
+      dockerfile: notification-service/Dockerfile
+    container_name: resolva-notification-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8084
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${NOTIFICATION_DB_NAME:-resolva_notification_db}
+      DB_USER: ${POSTGRES_USER:-resolva}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-resolva_dev_password_change_me}
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-secure-random-secret-at-least-32-characters-long}
+      JWT_ISSUER: ${JWT_ISSUER:-https://auth.resolva.io}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_TICKET_TOPIC: ${KAFKA_TICKET_TOPIC:-resolva.ticket.events}
+      KAFKA_NOTIFICATION_GROUP: ${KAFKA_NOTIFICATION_GROUP:-resolva-notification-group}
+    ports:
+      - "${NOTIFICATION_SERVICE_PORT:-8084}:8084"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8084/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - resolva-net
+
+  api-gateway:
+    profiles: ["apps"]
+    build:
+      context: ..
+      dockerfile: api-gateway/Dockerfile
+    container_name: resolva-api-gateway
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-secure-random-secret-at-least-32-characters-long}
+      JWT_ISSUER: ${JWT_ISSUER:-https://auth.resolva.io}
+      AUTH_SERVICE_URL: http://auth-service:8081
+      SUPPORT_SERVICE_URL: http://support-service:8082
+      KNOWLEDGE_AI_SERVICE_URL: http://knowledge-ai-service:8083
+      NOTIFICATION_SERVICE_URL: http://notification-service:8084
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
+    ports:
+      - "${API_GATEWAY_PORT:-8080}:8080"
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      support-service:
+        condition: service_healthy
+      knowledge-ai-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - resolva-net
+
+  frontend:
+    profiles: ["apps"]
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    container_name: resolva-web
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - resolva-net
+
+volumes:
+  resolva_postgres_data:
+  resolva_kafka_data:
+  resolva_ollama_data:
+  resolva_knowledge_uploads:
+
+networks:
+  resolva-net:
+    driver: bridge

@@ -1,0 +1,60 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 60s
+      routes:
+        - id: auth-service-auth
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/auth/**
+        - id: auth-service-users
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/users/**
+        - id: support-service-tickets
+          uri: ${SUPPORT_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/tickets/**
+        - id: support-service-orders
+          uri: ${SUPPORT_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/orders/**
+        - id: knowledge-ai-service-knowledge
+          uri: ${KNOWLEDGE_AI_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/knowledge/**
+        - id: knowledge-ai-service-ai
+          uri: ${KNOWLEDGE_AI_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/ai/**
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/notifications/**
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-secure-random-secret-at-least-32-characters-long}
+    issuer: ${JWT_ISSUER:https://auth.resolva.io}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.resolva.gateway: INFO

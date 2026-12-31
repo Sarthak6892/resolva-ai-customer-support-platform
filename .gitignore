@@ -1,0 +1,38 @@
+# Environment & Secrets
+.env
+.env.local
+*.env.local
+frontend/.env
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+npm-debug.log*
+
+# Local uploads & runtime data
+uploads/
+knowledge-ai-service/uploads/
+data/
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+
+# Logs & Archives
+*.log
+*.zip

@@ -1,0 +1,95 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: knowledge-ai-service
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:resolva_knowledge_db}
+    username: ${DB_USER:resolva}
+    password: ${DB_PASSWORD:resolva_dev_password_change_me}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      idle-timeout: 300000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+  ai:
+    model:
+      chat: openai
+      embedding: ollama
+      audio:
+        speech: none
+        transcription: none
+      image: none
+      moderation: none
+    openai:
+      base-url: ${GROQ_BASE_URL:https://api.groq.com/openai/v1}
+      api-key: ${GROQ_API_KEY:placeholder-set-groq-api-key}
+      chat:
+        completions-path: /chat/completions
+        options:
+          model: ${GROQ_CHAT_MODEL:llama-3.3-70b-versatile}
+          temperature: 0.2
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      embedding:
+        options:
+          model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: ${EMBEDDING_DIMENSIONS:768}
+        table-name: vector_store
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-secure-random-secret-at-least-32-characters-long}
+    issuer: ${JWT_ISSUER:https://auth.resolva.io}
+  support:
+    base-url: ${SUPPORT_SERVICE_URL:http://localhost:8082}
+  knowledge:
+    upload-dir: ${KNOWLEDGE_UPLOAD_DIR:./uploads}
+    max-file-size-mb: ${KNOWLEDGE_MAX_FILE_SIZE_MB:10}
+  rag:
+    top-k: ${RAG_TOP_K:5}
+    similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.35}
+    chunk-size-tokens: ${RAG_CHUNK_SIZE_TOKENS:800}
+    chunk-overlap-tokens: ${RAG_CHUNK_OVERLAP_TOKENS:100}
+    history-limit: 10
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.resolva.knowledge: INFO

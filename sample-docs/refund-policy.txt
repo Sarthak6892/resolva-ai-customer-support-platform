@@ -1,0 +1,30 @@
+Resolva Customer Refund & Return Policy
+Last Updated: 2026-12-01
+Access Scope: PUBLIC
+
+1. Eligibility Window
+Customers may request a full refund within 30 calendar days of the confirmed delivery date.
+Items must be unused, in original packaging, and accompanied by the order number (for example, ORD-1002).
+
+2. Non-Refundable Items
+- Digital goods and downloadable software licenses after activation.
+- Gift cards and promotional store credits.
+- Personalized or custom-manufactured items unless defective upon arrival.
+- Orders marked as CANCELLED before shipment are automatically refunded within 3 business days.
+
+3. Duplicate Charges & Payment Errors
+If a payment is deducted twice for the same order:
+- Open a support ticket under category PAYMENT with priority HIGH.
+- Include the order number and transaction timestamp (do not share full card numbers or CVV).
+- Our billing team investigates duplicate charges within 1 business day and initiates reversal of the duplicate charge within 3 to 5 business days.
+
+4. Damaged or Defective Products
+If an item arrives damaged or defective, report it within 7 calendar days of delivery with a clear description. Customers receive a choice between a replacement shipment at no extra shipping cost or a full refund.
+
+5. Refund Processing Timelines
+- Original credit or debit card: 5 to 7 business days after refund approval.
+- Bank transfer or UPI: 2 to 4 business days after refund approval.
+- Resolva store credit: Instant upon approval.
+
+6. How to Request a Refund
+Log in to your Resolva account, open the Support Tickets page, create a ticket under the REFUND category with your order number, and our support team will review the request.

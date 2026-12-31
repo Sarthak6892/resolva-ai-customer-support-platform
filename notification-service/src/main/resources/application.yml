@@ -1,0 +1,56 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: notification-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:resolva_notification_db}
+    username: ${DB_USER:resolva}
+    password: ${DB_PASSWORD:resolva_dev_password_change_me}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      idle-timeout: 300000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-secure-random-secret-at-least-32-characters-long}
+    issuer: ${JWT_ISSUER:https://auth.resolva.io}
+  kafka:
+    ticket-topic: ${KAFKA_TICKET_TOPIC:resolva.ticket.events}
+    consumer-group: ${KAFKA_NOTIFICATION_GROUP:resolva-notification-group}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.resolva.notification: INFO

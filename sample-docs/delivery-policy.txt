@@ -1,0 +1,29 @@
+Resolva Delivery & Shipping Policy
+Last Updated: 2026-12-01
+Access Scope: PUBLIC
+
+1. Processing Time
+Orders placed before 2:00 PM local time on business days are processed the same day.
+Orders placed after 2:00 PM or on weekends/holidays begin processing on the next business day.
+While in PROCESSING status, shipping address changes may still be requested via support ticket.
+
+2. Shipping Methods & Estimated Delivery
+- Standard Shipping: 5 to 7 business days (free on orders over $75).
+- Express Shipping: 2 to 3 business days ($14.99 flat fee).
+- Overnight Priority Shipping: Next business day delivery ($29.99 flat fee).
+
+3. Order Status Lifecycle
+- PLACED: Order received and awaiting warehouse queue.
+- PROCESSING: Order is being packed and prepared for courier handoff.
+- SHIPPED: Handed to the carrier; check your Orders page or ask the Resolva AI Assistant for your order status.
+- DELIVERED: Confirmed delivered to the destination address.
+- CANCELLED: Order was cancelled prior to shipment.
+
+4. Delayed or Missing Packages
+If an order remains in SHIPPED status more than 3 business days past its estimated delivery date:
+- Contact customer support by opening a ticket under the DELIVERY category.
+- Our logistics team will initiate a carrier trace within 24 hours.
+- Confirmed lost packages qualify for a free replacement or a full refund.
+
+5. International Shipping
+Currently Resolva ships domestically and to selected neighboring regions. Customs duties and import taxes, if applicable, are displayed at checkout.

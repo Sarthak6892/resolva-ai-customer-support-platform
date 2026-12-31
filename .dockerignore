@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.local
+**/target
+**/node_modules
+**/dist
+**/uploads
+*.log
+*.zip
+.idea
+.vscode
+*.iml
+.DS_Store
+Thumbs.db

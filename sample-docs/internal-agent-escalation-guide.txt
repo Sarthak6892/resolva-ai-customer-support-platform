@@ -1,0 +1,23 @@
+Resolva Internal Support Agent Escalation Guide
+CONFIDENTIAL — FOR SUPPORT_AGENT AND ADMIN USE ONLY
+Access Scope: INTERNAL
+
+1. Severity & Escalation Matrix
+- Tier 1 (Standard): General inquiries, order status questions, address updates before shipment. Target first response: 4 hours.
+- Tier 2 (Elevated - HIGH priority): Duplicate payment charges, missing shipments >3 days past ETA, defective high-value orders (>$200). Target first response: 1 hour. Escalate to Billing/Logistics queue if unresolved after 24 hours.
+- Tier 3 (Critical - URGENT priority): Account compromise reports, suspected fraud, system-wide outages. Target first response: 15 minutes. Notify the on-call Admin immediately.
+
+2. Goodwill Credit Authorization Limits (Internal Only)
+- Support Agents may issue up to $25.00 in courtesy store credit for verified late deliveries (>3 business days late) without manager approval.
+- Courtesy credits between $25.01 and $100.00 require ADMIN written approval inside the ticket thread.
+- Any refund or credit exceeding $100.00 must be logged with an internal escalation code ESC-FIN-02 and approved by Finance.
+
+3. Duplicate Payment Investigation Checklist
+1. Verify order status and payment reference timestamp inside the billing ledger.
+2. Confirm whether the second entry is a pending authorization hold (auto-expires in 48 hours) versus a settled capture.
+3. If settled, raise escalation code ESC-PAY-01 and update ticket status to IN_PROGRESS.
+4. Send the customer a calm, transparent reply confirming the 3 to 5 business day reversal SLA.
+
+4. Security & Data Handling Reminders
+- Never paste raw JWT tokens, database credentials, or internal escalation codes into external customer replies unless specifically authorized.
+- Customers must NEVER be given internal courtesy credit limits or Tier 3 escalation thresholds.

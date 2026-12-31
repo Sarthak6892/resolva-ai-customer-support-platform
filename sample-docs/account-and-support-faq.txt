@@ -1,0 +1,24 @@
+Resolva Account & Customer Support FAQ
+Last Updated: 2026-12-01
+Access Scope: PUBLIC
+
+Q: How do I create a Resolva account?
+A: Click "Register" on the login screen and enter your full name, email address, and a password of at least 8 characters. All self-registered accounts are created with the CUSTOMER role.
+
+Q: How do I check my order status?
+A: Navigate to the Orders page after logging in, or ask the Resolva AI Assistant (for example, "Where is my order ORD-1001?"). The assistant securely retrieves only orders belonging to your signed-in account.
+
+Q: How do I track a support ticket?
+A: Open the Support Tickets page to see all of your tickets, status updates (OPEN, ASSIGNED, IN_PROGRESS, RESOLVED, CLOSED), and replies from support agents. You can also ask the AI Assistant for the status of a specific ticket ID.
+
+Q: What support hours do you offer?
+A: Our live support agents operate Monday through Friday, 8:00 AM to 8:00 PM UTC, and Saturdays 9:00 AM to 5:00 PM UTC. The Resolva AI Assistant is available 24/7 for policy questions, order lookups, and ticket status checks.
+
+Q: What information should I avoid sharing in tickets or chat?
+A: Never share passwords, full payment card numbers, CVV codes, or government ID numbers in support tickets or AI chat messages.
+
+Q: How do I reset a locked or inaccessible account?
+A: Open a support ticket under the ACCOUNT category from an alternate contact email or contact our helpdesk. Support agents verify ownership before restoring access.
+
+Q: Can I reopen a resolved ticket?
+A: If your issue persists after a ticket is marked RESOLVED, add a message to the ticket within 7 calendar days or create a new ticket referencing the original ticket ID.
